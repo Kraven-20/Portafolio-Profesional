@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio | Diego Armando Zarate Ramos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-image: url('5399717.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-color: #1a252f;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            padding: 40px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 10px;
+            gap: 30px;
+            margin-top: 10px;
+        }
+        .profile-img {
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            border: 5px solid #3498db;
+            object-fit: cover;
+            object-position: 50% 20%;
+            flex-shrink: 0;
+        }
+        .header-text h1 { font-size: 2.2em; letter-spacing: 1px; }
+        .header-text p  { margin: 5px 0 0; font-size: 1.2em; color: #bdc3c7; }
+
+        section {
+            background: white;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        h2 { border-bottom: 2px solid #3498db; padding-bottom: 8px; color: #2c3e50; margin-bottom: 16px; }
+
+        .links a {
+            display: inline-block;
+            margin-right: 15px;
+            text-decoration: none;
+            color: #3498db;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .links a:hover { color: #2980b9; text-decoration: underline; }
+
+        /* ── Logos de categoría ── */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .cert-card {
+            background: #fff;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 18px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+        .cert-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(52,152,219,0.22);
+            border-color: #3498db;
+        }
+        .cert-card.active {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+        }
+        .cert-card p       { font-weight: bold; font-size: 0.95em; color: #34495e; }
+        .cert-card .hint   { font-size: 0.75em; color: #aaa; font-weight: normal; }
+        .cert-count {
+            position: absolute;
+            top: -8px; right: -8px;
+            background: #3498db;
+            color: white;
+            font-size: 0.72em;
+            font-weight: bold;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── Panel expandible ── */
+        .cert-panel {
+            display: none;
+            margin-top: 0;
+            background: #f0f7fd;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 24px;
+            animation: fadeIn 0.28s ease;
+        }
+        .cert-panel.open { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #bee3f8;
+        }
+        .panel-header h3 { font-size: 1.2em; color: #2c3e50; }
+        .panel-header span { font-size: 0.85em; color: #7f8c8d; }
+
+        .panel-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            font-size: 1.4em;
+            cursor: pointer;
+            color: #aaa;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .panel-close:hover { color: #e74c3c; }
+
+        /* ── Lista de certificados individuales ── */
+        .cert-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .cert-entry {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dde;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: box-shadow 0.2s;
+        }
+        .cert-entry:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        .cert-entry-title {
+            font-weight: bold;
+            font-size: 0.95em;
+            color: #2c3e50;
+        }
+        .cert-entry-sub {
+            font-size: 0.8em;
+            color: #7f8c8d;
+        }
+        .cert-entry-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .tag {
+            font-size: 0.7em;
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .tag-blue   { background: #eaf4fd; color: #2980b9; }
+        .tag-green  { background: #eafaf1; color: #27ae60; }
+        .tag-orange { background: #fef9e7; color: #e67e22; }
+        .tag-red    { background: #fdedec; color: #c0392b; }
+        .tag-purple { background: #f5eef8; color: #8e44ad; }
+
+        .btn-drive {
+            display: block;
+            margin-top: 4px;
+            padding: 8px 12px;
+            background: #3498db;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.82em;
+            font-weight: bold;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .btn-drive:hover { background: #2980b9; }
+        .btn-drive.pending {
+            background: #bdc3c7;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        footer p {
+            text-align: center;
+            font-size: 0.9em;
+            color: #fff;
+            margin-top: 40px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; text-align: center; }
+            .cert-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="WhatsApp Image 2026-05-11 at 11.14.20 PM.jpeg" alt="Diego Armando Zarate Ramos" class="profile-img">
+    <div class="header-text">
+        <h1>Diego Armando Zarate Ramos</h1>
+        <p>Ingeniero en Ciberseguridad</p>
+    </div>
+</header>
+
+<section id="biografia">
+    <h2>Biografía</h2>
+    <p>Ingeniero en Ciberseguridad con experiencia operativa en el área de estadística de DIRIS Lima Sur.
+    Especializado en el manejo masivo de datos, configuración de redes seguras y auditoría de accesos.
+    Orientado a soluciones tecnológicas eficientes con un fuerte compromiso por la confidencialidad y la continuidad operativa.</p>
+</section>
+
+<section id="enlaces">
+    <h2>Contacto y Enlaces</h2>
+    <div class="links">
+        <a href="https://github.com/Kraven-20" target="_blank">GitHub</a>
+        <a href="https://drive.google.com/file/d/1xYE1Y8VyxBgMdcB1iPjeQ33CXoMWDfNi/view?usp=drive_link" target="_blank">Ver Currículum (PDF)</a>
+        <a href="https://www.linkedin.com/in/diego-armando-zarate-ramos-2001283b8" target="_blank">LinkedIn</a>
+    </div>
+</section>
+
+<section id="certificaciones">
+    <h2>Certificaciones</h2>
+    <p style="font-size:0.88em;color:#777;margin-bottom:4px;">Haz click en una categoría para ver todos los certificados</p>
+
+    <!-- Logos / categorías -->
+    <div class="cert-grid">
+
+        <div class="cert-card" id="card-cisco" onclick="togglePanel('cisco')">
+            <div class="cert-count" id="count-cisco">0</div>
+            <svg width="110" height="62" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#1ba0d7"/>
+                <text x="100" y="32" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="24" font-weight="900" fill="white">cisco</text>
+                <text x="100" y="53" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="white" opacity="0.9">CERTIFIED</text>
+                <g fill="white" opacity="0.8">
+                    <circle cx="58" cy="66" r="4"/><circle cx="72" cy="66" r="4"/>
+                    <circle cx="86" cy="66" r="4"/><circle cx="100" cy="66" r="4"/>
+                    <circle cx="114" cy="66" r="4"/><circle cx="128" cy="66" r="4"/>
+                    <circle cx="142" cy="66" r="4"/>
+                </g>
+            </svg>
+            <p>Cisco</p>
+            <p class="hint">Click para ver</p>
+        </div>
+
+        <div class="cert-card" id="card-fortinet" onclick="togglePanel('fortinet')">
+            <div class="cert-count" id="count-fortinet">0</div>
+            <svg width="110" height="62" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#EE3124"/>
+                <text x="108" y="37" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white">Fortinet</text>
+                <text x="108" y="58" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="white" opacity="0.9">NSE CERTIFIED</text>
+                <rect x="16" y="20" width="5" height="40" rx="2" fill="white" opacity="0.75"/>
+                <rect x="25" y="12" width="5" height="56" rx="2" fill="white" opacity="0.75"/>
+                <rect x="34" y="24" width="5" height="32" rx="2" fill="white" opacity="0.75"/>
+            </svg>
+            <p>Fortinet</p>
+            <p class="hint">Click para ver</p>
+        </div>
+
+        <div class="cert-card" id="card-google" onclick="togglePanel('google')">
+            <div class="cert-count" id="count-google">0</div>
+            <svg width="110" height="62" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#fff" stroke="#ddd" stroke-width="2"/>
+                <text x="100" y="32" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="26" font-weight="900">
+                    <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
+                </text>
+                <text x="100" y="52" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#555">Cybersecurity</text>
+                <rect x="40" y="60" width="120" height="3" rx="1.5" fill="#4285F4"/>
+            </svg>
+            <p>Google</p>
+            <p class="hint">Click para ver</p>
+        </div>
+
+        <div class="cert-card" id="card-iso" onclick="togglePanel('iso')">
+            <div class="cert-count" id="count-iso">0</div>
+            <svg width="110" height="62" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#003087"/>
+                <text x="100" y="30" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white">ISO</text>
+                <text x="100" y="52" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="17" font-weight="900" fill="#f0c040">27001</text>
+                <text x="100" y="70" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="white" opacity="0.8">INFORMATION SECURITY</text>
+            </svg>
+            <p>ISO 27001</p>
+            <p class="hint">Click para ver</p>
+        </div>
+
+        <div class="cert-card" id="card-comptia" onclick="togglePanel('comptia')">
+            <div class="cert-count" id="count-comptia">0</div>
+            <svg width="110" height="62" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#c8102e"/>
+                <text x="100" y="36" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="20" font-weight="900" fill="white">CompTIA</text>
+                <text x="100" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="white" opacity="0.9">Security+</text>
+            </svg>
+            <p>CompTIA</p>
+            <p class="hint">Click para ver</p>
+        </div>
+
+    </div><!-- /cert-grid -->
+
+    <!-- ═══════════════════════════════════════════
+         PANELES EXPANDIBLES (uno por categoría)
+    ═══════════════════════════════════════════ -->
+
+    <!-- CISCO -->
+    <div class="cert-panel" id="panel-cisco">
+        <div class="panel-header">
+            <svg width="80" height="44" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#1ba0d7"/>
+                <text x="100" y="34" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="24" font-weight="900" fill="white">cisco</text>
+                <g fill="white" opacity="0.8">
+                    <circle cx="58" cy="66" r="4"/><circle cx="72" cy="66" r="4"/>
+                    <circle cx="86" cy="66" r="4"/><circle cx="100" cy="66" r="4"/>
+                    <circle cx="114" cy="66" r="4"/><circle cx="128" cy="66" r="4"/>
+                    <circle cx="142" cy="66" r="4"/>
+                </g>
+            </svg>
+            <div>
+                <h3>Certificaciones Cisco</h3>
+                <span>Networking · Seguridad · Infraestructura</span>
+            </div>
+            <button class="panel-close" onclick="cerrarPanel('cisco')">✕</button>
+        </div>
+        <div class="cert-list">
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">CCNA – Cisco Certified Network Associate</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-blue">Redes</span>
+                    <span class="tag tag-blue">Routing</span>
+                    <span class="tag tag-blue">Switching</span>
+                </div>
+                <!-- Reemplaza el href con tu link de Google Drive -->
+                <a href="LINK_CISCO_CCNA" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">Cisco CyberOps Associate</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-red">CyberOps</span>
+                    <span class="tag tag-blue">SOC</span>
+                </div>
+                <a href="LINK_CISCO_CYBEROPS" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <!-- Agrega más certificados Cisco aquí copiando el bloque .cert-entry -->
+
+        </div>
+    </div>
+
+    <!-- FORTINET -->
+    <div class="cert-panel" id="panel-fortinet">
+        <div class="panel-header">
+            <svg width="80" height="44" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#EE3124"/>
+                <text x="108" y="40" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white">Fortinet</text>
+                <rect x="16" y="20" width="5" height="40" rx="2" fill="white" opacity="0.75"/>
+                <rect x="25" y="12" width="5" height="56" rx="2" fill="white" opacity="0.75"/>
+                <rect x="34" y="24" width="5" height="32" rx="2" fill="white" opacity="0.75"/>
+            </svg>
+            <div>
+                <h3>Certificaciones Fortinet</h3>
+                <span>Firewall · VPN · Seguridad de Red</span>
+            </div>
+            <button class="panel-close" onclick="cerrarPanel('fortinet')">✕</button>
+        </div>
+        <div class="cert-list">
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">NSE 1 – Network Security Associate</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-orange">NSE 1</span>
+                    <span class="tag tag-orange">Fundamentos</span>
+                </div>
+                <a href="LINK_FORTINET_NSE1" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">NSE 2 – Network Security Associate</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-orange">NSE 2</span>
+                    <span class="tag tag-orange">Amenazas</span>
+                </div>
+                <a href="LINK_FORTINET_NSE2" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">NSE 3 – Network Security Associate</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-orange">NSE 3</span>
+                    <span class="tag tag-orange">FortiGate</span>
+                </div>
+                <a href="LINK_FORTINET_NSE3" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <!-- Agrega más NSE aquí -->
+
+        </div>
+    </div>
+
+    <!-- GOOGLE -->
+    <div class="cert-panel" id="panel-google">
+        <div class="panel-header">
+            <svg width="80" height="44" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#fff" stroke="#ddd" stroke-width="2"/>
+                <text x="100" y="34" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="26" font-weight="900">
+                    <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
+                </text>
+                <rect x="40" y="60" width="120" height="3" rx="1.5" fill="#4285F4"/>
+            </svg>
+            <div>
+                <h3>Certificaciones Google</h3>
+                <span>Ciberseguridad · Cloud · IT</span>
+            </div>
+            <button class="panel-close" onclick="cerrarPanel('google')">✕</button>
+        </div>
+        <div class="cert-list">
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">Google Cybersecurity Professional Certificate</div>
+                <div class="cert-entry-sub">Año: 2024 · Coursera</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-blue">SIEM</span>
+                    <span class="tag tag-green">Incidentes</span>
+                    <span class="tag tag-blue">Linux</span>
+                </div>
+                <a href="LINK_GOOGLE_CYBER" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <!-- Agrega más certificados Google aquí -->
+
+        </div>
+    </div>
+
+    <!-- ISO -->
+    <div class="cert-panel" id="panel-iso">
+        <div class="panel-header">
+            <svg width="80" height="44" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#003087"/>
+                <text x="100" y="30" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white">ISO</text>
+                <text x="100" y="52" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="17" font-weight="900" fill="#f0c040">27001</text>
+            </svg>
+            <div>
+                <h3>Certificaciones ISO 27001</h3>
+                <span>Gestión de Seguridad de la Información</span>
+            </div>
+            <button class="panel-close" onclick="cerrarPanel('iso')">✕</button>
+        </div>
+        <div class="cert-list">
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">ISO/IEC 27001 – Lead Implementer</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-purple">SGSI</span>
+                    <span class="tag tag-purple">Auditoría</span>
+                </div>
+                <a href="LINK_ISO_IMPLEMENTER" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <!-- Agrega más certificados ISO aquí -->
+
+        </div>
+    </div>
+
+    <!-- COMPTIA -->
+    <div class="cert-panel" id="panel-comptia">
+        <div class="panel-header">
+            <svg width="80" height="44" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="80" rx="10" fill="#c8102e"/>
+                <text x="100" y="38" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="20" font-weight="900" fill="white">CompTIA</text>
+            </svg>
+            <div>
+                <h3>Certificaciones CompTIA</h3>
+                <span>IT Security · Infrastructure</span>
+            </div>
+            <button class="panel-close" onclick="cerrarPanel('comptia')">✕</button>
+        </div>
+        <div class="cert-list">
+
+            <div class="cert-entry">
+                <div class="cert-entry-title">CompTIA Security+</div>
+                <div class="cert-entry-sub">Año: 2024</div>
+                <div class="cert-entry-tags">
+                    <span class="tag tag-red">Security+</span>
+                    <span class="tag tag-red">Criptografía</span>
+                </div>
+                <a href="LINK_COMPTIA_SECPLUS" target="_blank" class="btn-drive pending">📄 Ver Certificado</a>
+            </div>
+
+            <!-- Agrega más certificados CompTIA aquí -->
+
+        </div>
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 - Portafolio Profesional de Diego Zarate</p>
+</footer>
+
+<script>
+// Cuenta certificados por panel y actualiza el badge
+function contarCerts() {
+    ['cisco','fortinet','google','iso','comptia'].forEach(id => {
+        const panel = document.getElementById('panel-' + id);
+        const n = panel.querySelectorAll('.cert-entry').length;
+        document.getElementById('count-' + id).textContent = n;
+    });
+}
+
+let panelActivo = null;
+
+function togglePanel(id) {
+    const panel  = document.getElementById('panel-' + id);
+    const card   = document.getElementById('card-' + id);
+    const estaAbierto = panel.classList.contains('open');
+
+    // Cierra cualquier panel abierto
+    document.querySelectorAll('.cert-panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.cert-card').forEach(c => c.classList.remove('active'));
+
+    if (!estaAbierto) {
+        panel.classList.add('open');
+        card.classList.add('active');
+        panelActivo = id;
+        // Scroll suave al panel
+        setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    } else {
+        panelActivo = null;
+    }
+}
+
+function cerrarPanel(id) {
+    document.getElementById('panel-' + id).classList.remove('open');
+    document.getElementById('card-' + id).classList.remove('active');
+    panelActivo = null;
+}
+
+// Activa los botones que ya tengan un link real (no placeholder)
+function activarBotones() {
+    document.querySelectorAll('.btn-drive').forEach(btn => {
+        const href = btn.getAttribute('href');
+        if (href && !href.startsWith('LINK_')) {
+            btn.classList.remove('pending');
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    contarCerts();
+    activarBotones();
+});
+</script>
+
+</body>
+</html>
